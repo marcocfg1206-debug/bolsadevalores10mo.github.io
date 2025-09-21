@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de Índices Bursátiles</title>
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --card-color: rgba(255, 255, 255, 0.05);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-color: #f0f0f0;
+            --accent-purple: #bb86fc;
+            --accent-blue: #03dac6;
+            --accent-green: #4caf50;
+            --accent-red: #f44336;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            gap: 2rem;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .main-title {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--text-color);
+            text-align: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 0;
+        }
+
+        .card-group-title {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-size: 2rem;
+            color: var(--accent-purple);
+            margin-bottom: 1rem;
+        }
+
+        .card {
+            background-color: var(--card-color);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+        }
+
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.4s; }
+        .card:nth-child(4) { animation-delay: 0.6s; }
+        .card:nth-child(5) { animation-delay: 0.8s; }
+        .card:nth-child(6) { animation-delay: 1s; }
+        .card:nth-child(7) { animation-delay: 1.2s; }
+        .card:nth-child(8) { animation-delay: 1.4s; }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 0;
+            color: var(--accent-blue);
+        }
+
+        p, ul {
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        ul li {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid var(--accent-purple);
+            transition: background 0.3s ease;
+        }
+
+        ul li:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .highlight {
+            font-weight: bold;
+            color: var(--accent-purple);
+        }
+
+        .negative {
+            color: var(--accent-red);
+        }
+
+        .positive {
+            color: var(--accent-green);
+        }
+        
+        .info-toggle {
+            background: var(--accent-blue);
+            color: var(--bg-color);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .info-toggle:hover {
+            background: var(--accent-purple);
+        }
+        
+        /* Estilos para el modal (ventana emergente) */
+        .modal {
+            display: none; /* Oculto por defecto */
+            position: fixed;
+            z-index: 1; 
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7); /* Fondo semi-transparente */
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background-color: var(--card-color);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+        }
+        
+        .close-btn {
+            color: var(--text-color);
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        
+        .close-btn:hover,
+        .close-btn:focus {
+            color: var(--accent-red);
+            text-decoration: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1 class="main-title">Análisis de Índices Bursátiles</h1>
+
+    <h2 class="card-group-title">Índice DAX 40 (Alemania)</h2>
+    <div class="container">
+        <div class="card">
+            <h2>¿Qué es el DAX?</h2>
+            <p>El <span class="highlight">DAX 40</span> es el índice bursátil de referencia de Alemania. Es como una boleta de calificaciones que mide el desempeño de las 40 empresas más grandes que cotizan en la Bolsa de Fráncfort.</p>
+            <p>La parte <span class="highlight">DAX</span> es una abreviatura de <span class="highlight">Deutscher Aktienindex</span>, que significa "Índice de Acciones Alemán".</p>
+        </div>
+
+        <div class="card">
+            <h2>Los Números y Su Significado</h2>
+            <p>Los valores que ves son clave para entender el mercado:</p>
+            <ul>
+                <li>
+                    <span class="highlight">Puntuación en Puntos:</span> No es una cantidad de dinero real, sino una puntuación que sube o baja.
+                </li>
+                <li>
+                    <span class="highlight">Porcentaje de Cambio:</span> Esta es la cifra más importante. Te dice si el valor del índice subió o bajó en un período.
+                </li>
+            </ul>
+        </div>
+        
+        <div class="card">
+            <h2>Conceptos Clave</h2>
+            <p>El valor del DAX se calcula con base en la <span class="highlight">Capitalización de Mercado</span> y la <span class="highlight">Ponderación</span> de cada empresa.</p>
+            <button class="info-toggle" onclick="openModal('modalCapitalizacion')">Ver ejemplo de Capitalización</button>
+            <button class="info-toggle" onclick="openModal('modalPonderacion')">Ver ejemplo de Ponderación</button>
+        </div>
+
+        <div class="card">
+            <h2>¿Para qué sirven estos datos?</h2>
+            <p>Los datos del DAX no son solo curiosidades. Tienen propósitos muy útiles:</p>
+            <ul>
+                <li>
+                    <span class="highlight">Termómetro de la Economía:</span> Un DAX fuerte indica que la economía alemana está saludable.
+                </li>
+                <li>
+                    <span class="highlight">Guía para Inversores:</span> El DAX es una referencia para medir el éxito de un fondo de inversión.
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <hr style="width: 100%; max-width: 900px; margin: 2rem 0; border-color: rgba(255,255,255,0.1);">
+
+    <h2 class="card-group-title">Índice MERVAL (Argentina)</h2>
+    <div class="container">
+        <div class="card">
+            <h2>¿Qué es el MERVAL?</h2>
+            <p>El <span class="highlight">MERVAL</span>, cuyo nombre completo es <span class="highlight">S&P MERVAL</span>, es el principal índice bursátil de Argentina. Funciona como un "termómetro" para la economía argentina, reflejando el rendimiento de las acciones más negociadas en la Bolsa de Buenos Aires.</p>
+            <p>A diferencia del DAX, su valor se calcula en <span class="highlight">Pesos Argentinos (ARS)</span> y su ponderación se basa en la liquidez y el volumen de operación de las empresas.</p>
+        </div>
+
+        <div class="card">
+            <h2>Noticias y Rendimiento Reciente</h2>
+            <p>El MERVAL es especialmente sensible a la situación política y económica de Argentina. Recientemente, ha sido afectado por:</p>
+            <ul>
+                <li>
+                    <span class="highlight negative">Tendencia negativa:</span> El índice ha experimentado una <span class="highlight negative">caída significativa del 19% en el último mes</span>, reflejando la alta incertidumbre.
+                </li>
+                <li>
+                    <span class="highlight negative">Devaluación del Peso:</span> La fuerte devaluación del peso argentino frente al dólar genera presión en el mercado.
+                </li>
+                <li>
+                    <span class="highlight negative">Riesgo País Alto:</span> El elevado "riesgo país" indica un alto riesgo en la inversión en Argentina.
+                </li>
+            </ul>
+        </div>
+        
+        <div class="card">
+            <h2>Ejemplo de las empresas del MERVAL</h2>
+            <p>Algunas de las empresas que componen el MERVAL y que lo afectan con sus movimientos son:</p>
+            <ul>
+                <li><span class="highlight">Sector Financiero:</span> Grupo Financiero Galicia.</li>
+                <li><span class="highlight">Energía:</span> YPF (la petrolera estatal).</li>
+                <li><span class="highlight">Telecomunicaciones:</span> Telecom Argentina.</li>
+            </ul>
+        </div>
+    </div>
+    
+    <hr style="width: 100%; max-width: 900px; margin: 2rem 0; border-color: rgba(255,255,255,0.1);">
+
+    <h2 class="card-group-title">Marco Legal en Guatemala</h2>
+    <div class="container">
+        <div class="card" style="grid-column: 1 / -1;">
+            <h2>Regulaciones en Guatemala</h2>
+            <p>Si quieres saber sobre el marco legal, haz clic en el botón para ver la información.</p>
+            <button class="info-toggle" onclick="openModal('modalLeyes')">Ver Leyes y Regulaciones</button>
+        </div>
+    </div>
+    
+    <div id="modalCapitalizacion" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modalCapitalizacion')">&times;</span>
+            <h2>Ejemplo de Capitalización de Mercado</h2>
+            <p>Imagina dos empresas, A y B. La Empresa A tiene 1 millón de acciones que valen $10 cada una. Su capitalización es de **$10 millones**. La Empresa B tiene 5 millones de acciones que valen $50 cada una. Su capitalización es de **$250 millones**. La Empresa B tiene mucho más peso en cualquier índice del que forme parte.</p>
+        </div>
+    </div>
+    
+    <div id="modalPonderacion" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modalPonderacion')">&times;</span>
+            <h2>Ejemplo de Ponderación</h2>
+            <p>Piensa en un examen final. Las preguntas de un tema principal (como la capitalización) valen el 50% de la nota, mientras que las de un tema menor valen solo un 5%. En un índice bursátil, un movimiento en las acciones de <span class="highlight">SAP</span> (una empresa gigante) afectará el puntaje del DAX mucho más que un cambio en una empresa más pequeña. Por eso se dice que las empresas más grandes están más "ponderadas".</p>
+        </div>
+    </div>
+    
+    <div id="modalLeyes" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modalLeyes')">&times;</span>
+            <h2>Leyes y Regulaciones en Guatemala</h2>
+            <p>El mercado de valores en Guatemala está regido principalmente por la <span class="highlight">Ley del Mercado de Valores y Mercancías</span> (Decreto 34-96). Su objetivo es proteger la inversión y fomentar el crecimiento.</p>
+            <p>El organismo encargado de su supervisión es el <span class="highlight">Registro del Mercado de Valores y Mercancías</span>, que forma parte del Ministerio de Economía. Se aseguran de que las operaciones sean legales y transparentes.</p>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
